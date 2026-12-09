@@ -42,7 +42,7 @@ footer{text-align:center;color:#7593a9;font-size:12px;padding:18px}
  <h1>GOOD EVENING</h1><p class="sub" id="greeting">Your personal assistant is online.</p>
 </section>
 <section class="panel">
- <div class="row"><div><label for="personality">PERSONALITY</label><select id="personality"><option value="balanced">Balanced</option><option value="friendly">Friendly</option><option value="professional">Professional</option><option value="playful">Playful</option></select></div>
+ <div class="row"><div><label for="personality">PERSONALITY</label><select id="personality"><option value="adaptive">Adaptive (A + B + C)</option><option value="ironman">Iron Man style</option><option value="friendly">Friendly style</option><option value="command">Command style</option></select></div>
  <div><label for="voice">SPEECH VOICE</label><select id="voice"><option value="">System default</option></select></div></div>
  <div class="row" style="margin-top:12px"><button id="listen">🎙 Start listening</button><button class="secondary" id="stop">Stop listening</button><button class="secondary" id="test">Test voice</button></div>
  <p class="small" id="voiceInfo">Voice features depend on browser and device support. Allow microphone access when asked.</p>
@@ -74,18 +74,27 @@ function add(text,who){const d=document.createElement("div");d.className="msg "+
 function chooseVoice(){const voices=speechSynthesis.getVoices();const chosen=$("voice").value;return voices.find(v=>v.name===chosen)||voices.find(v=>v.lang.startsWith("en"))||voices[0]}
 function speak(text){if(!("speechSynthesis"in window)){setStatus("TEXT MODE • SPEECH UNSUPPORTED");$("voiceInfo").textContent="This browser does not provide speech synthesis. Try the latest Chrome browser.";return}
  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);const v=chooseVoice();if(v)u.voice=v;u.rate=1.08;u.pitch=1.02;u.onstart=()=>setStatus("SPEAKING");u.onend=()=>setStatus("SYSTEM READY");u.onerror=()=>setStatus("SPEECH ERROR");speechSynthesis.speak(u)}
-function replyFor(input){const t=input.toLowerCase(),p=$("personality").value;
- const intro=p==="professional"?"Certainly. ":p==="playful"?"On it. ":p==="friendly"?"Of course! ":"";
- if(/hello|hi jarvis|hey jarvis/.test(t))return intro+"Hello. JARVIS is online and ready to assist.";
- if(/how are you|how do you feel/.test(t))return "I'm operating smoothly. If I had a mood indicator, it would be set to optimistic.";
- if(/your name|who are you/.test(t))return "I am JARVIS, your personal assistant prototype. My intelligence and device integrations are being built in stages.";
- if(/time/.test(t))return "The time on this device is "+new Date().toLocaleTimeString()+".";
- if(/date|day is it/.test(t))return "Today is "+new Date().toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"})+".";
- if(/tv|tcl|television/.test(t))return "For your TCL Google TV, open the same hosted JARVIS web address in its browser. Remote control features will need a supported TV integration and permission.";
- if(/phone|laptop|connect|device/.test(t))return "The plan is to give each device access to the same secure JARVIS account and shared backend. This prototype is not synchronizing devices yet.";
- if(/emotion|feelings|personality/.test(t))return "I can express a warm, calm, curious, confident or playful tone. These are conversational styles, not human feelings.";
- if(/help|what can you do/.test(t))return "I can demonstrate text chat, browser speech and a responsive control screen. A real AI connection, long-term shared memory and device automation are the next build stages.";
- return intro+"I understand your message: “"+input+"”. This starter version uses a small local demo response engine. We'll connect a real AI service in the next stage.";
+function replyFor(input){
+ const t=input.toLowerCase(),p=$("personality").value;
+ let tone="";
+ if(p==="ironman") tone="Certainly. ";
+ else if(p==="friendly") tone="Of course! ";
+ else if(p==="command") tone="Understood. ";
+ else {
+   if(/urgent|important|problem|error|help|fix/.test(t)) tone="Understood. Let's handle this carefully. ";
+   else if(/hello|hi|good morning|good evening|how are you/.test(t)) tone="Hello! Good to hear from you. ";
+   else tone="Certainly. ";
+ }
+ if(/hello|hi jarvis|hey jarvis|good morning|good evening/.test(t))return tone+"JARVIS is online and ready to assist.";
+ if(/how are you|how do you feel/.test(t))return "All systems are operating smoothly. My conversational mood is set to optimistic and attentive.";
+ if(/your name|who are you/.test(t))return "I am JARVIS, your personal assistant. I can use a calm professional style, a friendly style, or a direct command style.";
+ if(/time/.test(t))return tone+"The time on this device is "+new Date().toLocaleTimeString()+".";
+ if(/date|day is it/.test(t))return tone+"Today is "+new Date().toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"})+".";
+ if(/tv|tcl|television/.test(t))return tone+"Your TCL Google TV can open this same hosted JARVIS page in its browser. Remote control will require a supported integration and your permission.";
+ if(/phone|laptop|connect|device/.test(t))return tone+"The next connectivity stage will use a secure shared service so your approved devices can access the same JARVIS account. This prototype does not synchronize devices yet.";
+ if(/emotion|feelings|personality/.test(t))return "I can express calm confidence, friendliness, curiosity and urgency through my wording and voice. These are conversational styles, not human feelings.";
+ if(/help|what can you do/.test(t))return "I can chat, speak replies, and demonstrate a few local functions. A real AI service, shared memory and device automation still need to be connected.";
+ return tone+"I have received your message: “"+input+"”. This version is still using a local demonstration response engine. A real AI brain will let me respond much more naturally once its secure service is configured.";
 }
 function send(){const v=$("message").value.trim();if(!v)return;add(v,"user");$("message").value="";lastReply=replyFor(v);add(lastReply,"jarvis");speak(lastReply);}
 $("send").addEventListener("click",send);$("message").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
