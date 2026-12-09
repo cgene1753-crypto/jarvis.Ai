@@ -123,11 +123,48 @@ function replyFor(input){
  if(/help|what can you do/.test(t))return "I can chat, speak replies, and demonstrate a few local functions. A real AI service, shared memory and device automation still need to be connected.";
  return tone+"I have received your message: “"+input+"”. This version is still using a local demonstration response engine. A real AI brain will let me respond much more naturally once its secure service is configured.";
 }
-function send(){const v=$("message").value.trim();if(!v)return;add(v,"user");$("message").value="";lastReply=replyFor(v);add(lastReply,"jarvis");const emotion=detectMood(v,lastReply);setMood(emotion.mood,emotion.caption);speak(lastReply,emotion.mood);}
+function send(){
+ const v=$("message").value.trim();
+ if(!v)return;
+
+ add(v,"user");
+ $("message").value="";
+
+ conversationHistory.push({
+   role:"user",
+   content:v
+ });
+
+ lastReply=replyFor(v);
+
+ conversationHistory.push({
+   role:"assistant",
+   content:lastReply
+ });
+
+ if(conversationHistory.length>21){
+   conversationHistory=conversationHistory.slice(-21);
+ }
+
+ add(lastReply,"jarvis");
+
+ const emotion=detectMood(v,lastReply);
+ setMood(emotion.mood,emotion.caption);
+ speak(lastReply,emotion.mood);
+}
 $("send").addEventListener("click",send);$("message").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
 $("read").addEventListener("click",()=>speak(lastReply));
 $("test").addEventListener("click",()=>speak("JARVIS voice system test. Audio output is ready."));
-$("clear").addEventListener("click",()=>{$("chat").innerHTML="";lastReply="Systems online. How can I help?"});
+$("clear").addEventListener("click",()=>{
+ $("chat").innerHTML="";
+ lastReply="Systems online. How can I help?";
+ conversationHistory=[
+  {
+   role:"assistant",
+   content:lastReply
+  }
+ ];
+}); online. How can I help?"});
 $("stop").addEventListener("click",()=>{if(recognition)recognition.stop();if("speechSynthesis"in window)speechSynthesis.cancel();setStatus("SYSTEM READY")});
 function populateVoices(){if(!("speechSynthesis"in window))return;const sel=$("voice"),old=sel.value;sel.innerHTML='<option value="">System default</option>';speechSynthesis.getVoices().forEach(v=>{const o=document.createElement("option");o.value=v.name;o.textContent=v.name+" ("+v.lang+")";sel.appendChild(o)});sel.value=old}
 if("speechSynthesis"in window){populateVoices();speechSynthesis.onvoiceschanged=populateVoices}
