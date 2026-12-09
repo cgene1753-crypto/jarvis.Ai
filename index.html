@@ -28,6 +28,17 @@ button.secondary{background:#102438;border-color:#28506b}button:active{transform
 button:disabled{opacity:.5;cursor:not-allowed}
 #chat{min-height:160px;max-height:330px;overflow:auto;display:flex;flex-direction:column;gap:10px}
 .msg{padding:11px 13px;border-radius:12px;max-width:92%;white-space:pre-wrap;line-height:1.4}.jarvis{align-self:flex-start;background:#0d2b42;border:1px solid #1a6386}.user{align-self:flex-end;background:#123c59;border:1px solid #247aa5}
+
+.mood-display{display:inline-flex;align-items:center;gap:10px;margin-top:16px;padding:9px 16px;border:1px solid #286487;border-radius:999px;background:#081a29;box-shadow:0 0 18px #168bd033}
+.mood-display b{display:block;color:var(--cyan);font-size:12px;letter-spacing:.16em}
+.mood-display small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.mood-orb{width:13px;height:13px;border-radius:50%;background:#59dfff;box-shadow:0 0 15px currentColor;animation:moodPulse 2.2s infinite}
+body.mood-happy .mood-orb,body.mood-excited .mood-orb{background:#63f5d2;color:#63f5d2;animation:moodPulse .75s infinite}
+body.mood-curious .mood-orb{background:#b79aff;color:#b79aff;animation:moodPulse 1.2s infinite}
+body.mood-confident .mood-orb{background:#54dcff;color:#54dcff;animation:moodPulse 2.8s infinite}
+body.mood-concerned .mood-orb{background:#ffbd59;color:#ffbd59;animation:moodPulse 1s infinite}
+body.mood-calm .mood-orb{background:#70caff;color:#70caff;animation:moodPulse 3s infinite}
+@keyframes moodPulse{0%,100%{transform:scale(.82);opacity:.75}50%{transform:scale(1.25);opacity:1}}
 .small{font-size:12px;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .device{padding:13px;border:1px solid #1c4968;border-radius:12px;background:#091827}.device b{display:block;color:var(--cyan);margin-bottom:5px}
 footer{text-align:center;color:#7593a9;font-size:12px;padding:18px}
@@ -40,6 +51,10 @@ footer{text-align:center;color:#7593a9;font-size:12px;padding:18px}
 <section class="hero">
  <div class="reactor"><div class="core"></div></div>
  <h1>GOOD EVENING</h1><p class="sub" id="greeting">Your personal assistant is online.</p>
+ <div class="mood-display" id="moodDisplay" aria-live="polite">
+   <span class="mood-orb" id="moodOrb"></span>
+   <span><b id="moodName">CALM</b><small id="moodCaption">Steady and attentive</small></span>
+ </div>
 </section>
 <section class="panel">
  <div class="row"><div><label for="personality">PERSONALITY</label><select id="personality"><option value="adaptive">Adaptive (A + B + C)</option><option value="ironman">Iron Man style</option><option value="friendly">Friendly style</option><option value="command">Command style</option></select></div>
@@ -72,8 +87,14 @@ let recognition=null;
 function setStatus(s){$("status").textContent="● "+s}
 function add(text,who){const d=document.createElement("div");d.className="msg "+who;d.textContent=(who==="jarvis"?"JARVIS: ":"YOU: ")+text;$("chat").appendChild(d);$("chat").scrollTop=$("chat").scrollHeight}
 function chooseVoice(){const voices=speechSynthesis.getVoices();const chosen=$("voice").value;return voices.find(v=>v.name===chosen)||voices.find(v=>v.lang.startsWith("en"))||voices[0]}
-function speak(text){if(!("speechSynthesis"in window)){setStatus("TEXT MODE • SPEECH UNSUPPORTED");$("voiceInfo").textContent="This browser does not provide speech synthesis. Try the latest Chrome browser.";return}
- speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);const v=chooseVoice();if(v)u.voice=v;u.rate=1.08;u.pitch=1.02;u.onstart=()=>setStatus("SPEAKING");u.onend=()=>setStatus("SYSTEM READY");u.onerror=()=>setStatus("SPEECH ERROR");speechSynthesis.speak(u)}
+function speak(text,mood="calm"){if(!("speechSynthesis"in window)){setStatus("TEXT MODE • SPEECH UNSUPPORTED");$("voiceInfo").textContent="This browser does not provide speech synthesis. Try the latest Chrome browser.";return}
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);const v=chooseVoice();if(v)u.voice=v;
+ const voiceStyle={happy:{rate:1.12,pitch:1.16},excited:{rate:1.18,pitch:1.22},curious:{rate:1.04,pitch:1.12},confident:{rate:1.02,pitch:.92},concerned:{rate:.94,pitch:.96},calm:{rate:1.02,pitch:1.0}};
+ const style=voiceStyle[mood]||voiceStyle.calm;u.rate=style.rate;u.pitch=style.pitch;
+ u.onstart=()=>setStatus("SPEAKING • "+mood.toUpperCase());u.onend=()=>setStatus("SYSTEM READY");u.onerror=()=>setStatus("SPEECH ERROR");speechSynthesis.speak(u)}
+function setMood(mood,caption){const labels={happy:"HAPPY",excited:"EXCITED",curious:"CURIOUS",confident:"CONFIDENT",concerned:"CONCERNED",calm:"CALM"};document.body.classList.remove("mood-happy","mood-excited","mood-curious","mood-confident","mood-concerned","mood-calm");document.body.classList.add("mood-"+mood);$("moodName").textContent=labels[mood]||"CALM";$("moodCaption").textContent=caption||"Steady and attentive"}
+function detectMood(input,reply){const t=(input+" "+reply).toLowerCase();if(/congrat|great job|wonderful|awesome|thank you|thanks|happy|good news/.test(t))return {mood:"happy",caption:"Positive and encouraging"};if(/wow|amazing|excited|fantastic|brilliant/.test(t))return {mood:"excited",caption:"Energized and enthusiastic"};if(/why|how does|what is|explain|curious|wonder/.test(t))return {mood:"curious",caption:"Exploring and thinking"};if(/error|problem|danger|careful|worried|concern|urgent|failed/.test(t))return {mood:"concerned",caption:"Alert and paying attention"};if(/command|execute|status|system|ready|understood/.test(t))return {mood:"confident",caption:"Focused and confident"};if(/calm|relax|quiet|good night/.test(t))return {mood:"calm",caption:"Calm and composed"};return {mood:"confident",caption:"Attentive and ready"}}
+
 function replyFor(input){
  const t=input.toLowerCase(),p=$("personality").value;
  let tone="";
@@ -96,7 +117,7 @@ function replyFor(input){
  if(/help|what can you do/.test(t))return "I can chat, speak replies, and demonstrate a few local functions. A real AI service, shared memory and device automation still need to be connected.";
  return tone+"I have received your message: “"+input+"”. This version is still using a local demonstration response engine. A real AI brain will let me respond much more naturally once its secure service is configured.";
 }
-function send(){const v=$("message").value.trim();if(!v)return;add(v,"user");$("message").value="";lastReply=replyFor(v);add(lastReply,"jarvis");speak(lastReply);}
+function send(){const v=$("message").value.trim();if(!v)return;add(v,"user");$("message").value="";lastReply=replyFor(v);add(lastReply,"jarvis");const emotion=detectMood(v,lastReply);setMood(emotion.mood,emotion.caption);speak(lastReply,emotion.mood);}
 $("send").addEventListener("click",send);$("message").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
 $("read").addEventListener("click",()=>speak(lastReply));
 $("test").addEventListener("click",()=>speak("JARVIS voice system test. Audio output is ready."));
@@ -106,7 +127,7 @@ function populateVoices(){if(!("speechSynthesis"in window))return;const sel=$("v
 if("speechSynthesis"in window){populateVoices();speechSynthesis.onvoiceschanged=populateVoices}
 $("listen").addEventListener("click",()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$("voiceInfo").textContent="Speech recognition is not available in this browser. Use typing, or try Chrome on Android.";setStatus("TEXT MODE");return}
  try{recognition=new SR();recognition.lang="en-US";recognition.interimResults=false;recognition.maxAlternatives=1;recognition.onstart=()=>setStatus("LISTENING");recognition.onerror=e=>{setStatus("MICROPHONE ISSUE");$("voiceInfo").textContent="Microphone issue: "+e.error+". Check browser microphone permission.";};recognition.onend=()=>setStatus("SYSTEM READY");recognition.onresult=e=>{$("message").value=e.results[0][0].transcript;send()};recognition.start()}catch(e){setStatus("VOICE UNAVAILABLE");$("voiceInfo").textContent="Could not start microphone. Check permission and try again."}});
-$("greeting").textContent="Your personal assistant is online • "+new Date().toLocaleDateString();
+$("greeting").textContent="Your personal assistant is online • "+new Date().toLocaleDateString();setMood("calm","Steady and attentive");
 if("serviceWorker"in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
 </script>
 </body></html>
