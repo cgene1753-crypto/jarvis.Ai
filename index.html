@@ -83,6 +83,12 @@ footer{text-align:center;color:#7593a9;font-size:12px;padding:18px}
 <script>
 const $=id=>document.getElementById(id);
 let lastReply="Systems online. How can I help?";
+let conversationHistory = [
+  {
+    role: "assistant",
+    content: "Systems online. How can I help?"
+  }
+]; 
 let recognition=null;
 function setStatus(s){$("status").textContent="● "+s}
 function add(text,who){const d=document.createElement("div");d.className="msg "+who;d.textContent=(who==="jarvis"?"JARVIS: ":"YOU: ")+text;$("chat").appendChild(d);$("chat").scrollTop=$("chat").scrollHeight}
