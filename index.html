@@ -87,7 +87,7 @@ function replyFor(input){const t=input.toLowerCase(),p=$("personality").value;
  if(/help|what can you do/.test(t))return "I can demonstrate text chat, browser speech and a responsive control screen. A real AI connection, long-term shared memory and device automation are the next build stages.";
  return intro+"I understand your message: “"+input+"”. This starter version uses a small local demo response engine. We'll connect a real AI service in the next stage.";
 }
-function send(){const v=$("message").value.trim();if(!v)return;add(v,"user");$("message").value="";lastReply=replyFor(v);add(lastReply,"jarvis");}
+function send(){const v=$("message").value.trim();if(!v)return;add(v,"user");$("message").value="";lastReply=replyFor(v);add(lastReply,"jarvis");speak(lastReply);}
 $("send").addEventListener("click",send);$("message").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
 $("read").addEventListener("click",()=>speak(lastReply));
 $("test").addEventListener("click",()=>speak("JARVIS voice system test. Audio output is ready."));
