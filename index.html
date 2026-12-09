@@ -103,5 +103,33 @@ function listen(){
  recognition.start();
 }
 </script>
+ 
+<button onclick="speakLatestReply()">🔊 READ REPLY</button>
+
+<script>
+function speakLatestReply() {
+  const messages = document.getElementById("messages");
+  const lines = messages.textContent.split("\n");
+  const replies = lines.filter(line =>
+    line.startsWith("JARVIS:")
+  );
+
+  if (replies.length === 0) return;
+
+  if (!("speechSynthesis" in window)) {
+    alert("Voice is not supported by this browser.");
+    return;
+  }
+
+  const text = replies[replies.length - 1]
+    .replace("JARVIS:", "");
+
+  window.speechSynthesis.cancel();
+
+  const voice = new SpeechSynthesisUtterance(text);
+  window.speechSynthesis.speak(voice);
+}
+</script>
+
 </body>
 </html>
