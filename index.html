@@ -1,135 +1,103 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JARVIS AI</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06111f">
+<link rel="manifest" href="manifest.json">
+<title>JARVIS • Personal Assistant</title>
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#030914;color:#00eaff;
- font-family:Arial,sans-serif;text-align:center;
- min-height:100vh;padding:20px;
-}
-h1{letter-spacing:7px;margin-top:25px}
-.core{
- width:150px;height:150px;border:4px solid #00eaff;
- border-radius:50%;margin:35px auto;
- box-shadow:0 0 25px #00eaff,inset 0 0 25px #00eaff;
- display:grid;place-items:center;
- animation:pulse 2s infinite;
-}
-.core span{font-size:35px}
-@keyframes pulse{
- 50%{box-shadow:0 0 45px #00eaff,inset 0 0 40px #00eaff}
-}
-#status{color:#8caeb8}
-#chat{
- max-width:650px;margin:25px auto;
- border:1px solid #087d91;border-radius:12px;
- padding:15px;min-height:180px;text-align:left;
-}
-#messages{white-space:pre-wrap;line-height:1.5}
-input{
- width:65%;padding:14px;border-radius:8px;
- border:1px solid #00eaff;background:#071b2a;
- color:white;font-size:16px;
-}
-button{
- padding:13px;margin:5px;border:0;border-radius:8px;
- background:#00cfe8;color:#00121b;font-weight:bold;
-}
+:root{color-scheme:dark;--bg:#050b14;--panel:#0b1a2a;--line:#17476a;--cyan:#54dcff;--blue:#168bd0;--muted:#9bb6c9;--white:#eaf8ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#103253 0,#071321 42%,#030811 100%);color:var(--white);font:16px system-ui,Arial,sans-serif;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid #17476a;background:#06111fd9;position:sticky;top:0;z-index:2}
+.brand{letter-spacing:.22em;color:var(--cyan);font-weight:800}.status{font-size:12px;color:#9ee9ff}
+main{max-width:920px;margin:auto;padding:22px 16px 42px}
+.hero{text-align:center;padding:16px 0 20px}
+.reactor{width:min(44vw,190px);height:min(44vw,190px);margin:8px auto 18px;border-radius:50%;border:2px solid #49d8ff;display:grid;place-items:center;position:relative;box-shadow:0 0 18px #28baff88,inset 0 0 28px #28baff33;animation:pulse 3s infinite}
+.reactor:before,.reactor:after{content:"";position:absolute;border:1px solid #2c9bc9;border-radius:50%;inset:12px}.reactor:after{inset:27px;border-style:dashed;animation:spin 18s linear infinite}
+.core{width:58px;height:58px;border-radius:50%;background:radial-gradient(circle,#e9ffff,#5bdcff 35%,#087bb6 72%);box-shadow:0 0 35px #46dfff}
+@keyframes pulse{50%{box-shadow:0 0 32px #28baffcc,inset 0 0 38px #28baff66}}@keyframes spin{to{transform:rotate(360deg)}}
+h1{font-size:clamp(25px,5vw,38px);letter-spacing:.18em;margin:4px 0;color:#dffaff} .sub{color:var(--muted);margin:0}
+.panel{background:linear-gradient(145deg,#0b1b2cdd,#071321ee);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 10px 30px #0005}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+label{display:block;color:var(--muted);font-size:13px;margin:0 0 7px}
+select,input,textarea,button{font:inherit;border-radius:10px;border:1px solid #245575;background:#071321;color:var(--white);padding:12px}
+textarea{width:100%;min-height:82px;resize:vertical}
+button{cursor:pointer;background:linear-gradient(135deg,#0c5d91,#087caf);border-color:#35bde9;font-weight:650}
+button.secondary{background:#102438;border-color:#28506b}button:active{transform:scale(.98)}
+button:disabled{opacity:.5;cursor:not-allowed}
+#chat{min-height:160px;max-height:330px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.msg{padding:11px 13px;border-radius:12px;max-width:92%;white-space:pre-wrap;line-height:1.4}.jarvis{align-self:flex-start;background:#0d2b42;border:1px solid #1a6386}.user{align-self:flex-end;background:#123c59;border:1px solid #247aa5}
+.small{font-size:12px;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.device{padding:13px;border:1px solid #1c4968;border-radius:12px;background:#091827}.device b{display:block;color:var(--cyan);margin-bottom:5px}
+footer{text-align:center;color:#7593a9;font-size:12px;padding:18px}
+@media(max-width:520px){header{padding:13px}.grid{grid-template-columns:1fr}.panel{padding:13px}}
 </style>
 </head>
 <body>
-<h1>J.A.R.V.I.S</h1>
-<p>PERSONAL AI INTERFACE</p>
-<div class="core"><span>J</span></div>
-<p id="status">SYSTEM ONLINE — DEMO MODE</p>
-
-<div id="chat">
-<strong>JARVIS CONSOLE</strong>
-<hr>
-<div id="messages">JARVIS: Hello. I am ready.</div>
-</div>
-
-<input id="question" placeholder="Talk to JARVIS...">
-<button onclick="sendMessage()">SEND</button>
-<button onclick="listen()">🎤 SPEAK</button>
-
+<header><div class="brand">J.A.R.V.I.S.</div><div class="status" id="status">● SYSTEM READY</div></header>
+<main>
+<section class="hero">
+ <div class="reactor"><div class="core"></div></div>
+ <h1>GOOD EVENING</h1><p class="sub" id="greeting">Your personal assistant is online.</p>
+</section>
+<section class="panel">
+ <div class="row"><div><label for="personality">PERSONALITY</label><select id="personality"><option value="balanced">Balanced</option><option value="friendly">Friendly</option><option value="professional">Professional</option><option value="playful">Playful</option></select></div>
+ <div><label for="voice">SPEECH VOICE</label><select id="voice"><option value="">System default</option></select></div></div>
+ <div class="row" style="margin-top:12px"><button id="listen">🎙 Start listening</button><button class="secondary" id="stop">Stop listening</button><button class="secondary" id="test">Test voice</button></div>
+ <p class="small" id="voiceInfo">Voice features depend on browser and device support. Allow microphone access when asked.</p>
+</section>
+<section class="panel">
+ <label>CONVERSATION</label>
+ <div id="chat" aria-live="polite"><div class="msg jarvis">JARVIS: Systems online. I can chat, speak replies, and help you plan your connected-device setup. My advanced AI and cross-device controls will be added in later stages.</div></div>
+ <textarea id="message" placeholder="Type a message to JARVIS..."></textarea>
+ <div class="row" style="margin-top:10px"><button id="send">Send message</button><button class="secondary" id="read">🔊 Read last reply</button><button class="secondary" id="clear">Clear chat</button></div>
+</section>
+<section class="panel">
+ <label>CONNECTED DEVICE HUB</label>
+ <div class="grid">
+  <div class="device"><b>ANDROID TABLET</b><span class="small">This device • JARVIS interface</span></div>
+  <div class="device"><b>ANDROID PHONE</b><span class="small">Ready for same hosted JARVIS link</span></div>
+  <div class="device"><b>TCL GOOGLE TV</b><span class="small">Browser access / casting where supported</span></div>
+  <div class="device"><b>LAPTOP</b><span class="small">Open the same hosted address</span></div>
+ </div>
+ <p class="small">This first version does not yet remotely control devices or synchronize conversations. Those features need a secure shared backend and device permissions.</p>
+</section>
+</main>
+<footer>JARVIS prototype • Built for your devices • Keep this page updated as we add capabilities.</footer>
 <script>
-const messages=document.getElementById("messages");
-const statusText=document.getElementById("status");
-
-function say(text){
- messages.textContent+="\nJARVIS: "+text;
- if("speechSynthesis" in window){
-  speechSynthesis.cancel();
-  speechSynthesis.speak(new SpeechSynthesisUtterance(text));
- }
+const $=id=>document.getElementById(id);
+let lastReply="Systems online. How can I help?";
+let recognition=null;
+function setStatus(s){$("status").textContent="● "+s}
+function add(text,who){const d=document.createElement("div");d.className="msg "+who;d.textContent=(who==="jarvis"?"JARVIS: ":"YOU: ")+text;$("chat").appendChild(d);$("chat").scrollTop=$("chat").scrollHeight}
+function chooseVoice(){const voices=speechSynthesis.getVoices();const chosen=$("voice").value;return voices.find(v=>v.name===chosen)||voices.find(v=>v.lang.startsWith("en"))||voices[0]}
+function speak(text){if(!("speechSynthesis"in window)){setStatus("TEXT MODE • SPEECH UNSUPPORTED");$("voiceInfo").textContent="This browser does not provide speech synthesis. Try the latest Chrome browser.";return}
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);const v=chooseVoice();if(v)u.voice=v;u.rate=1.08;u.pitch=1.02;u.onstart=()=>setStatus("SPEAKING");u.onend=()=>setStatus("SYSTEM READY");u.onerror=()=>setStatus("SPEECH ERROR");speechSynthesis.speak(u)}
+function replyFor(input){const t=input.toLowerCase(),p=$("personality").value;
+ const intro=p==="professional"?"Certainly. ":p==="playful"?"On it. ":p==="friendly"?"Of course! ":"";
+ if(/hello|hi jarvis|hey jarvis/.test(t))return intro+"Hello. JARVIS is online and ready to assist.";
+ if(/how are you|how do you feel/.test(t))return "I'm operating smoothly. If I had a mood indicator, it would be set to optimistic.";
+ if(/your name|who are you/.test(t))return "I am JARVIS, your personal assistant prototype. My intelligence and device integrations are being built in stages.";
+ if(/time/.test(t))return "The time on this device is "+new Date().toLocaleTimeString()+".";
+ if(/date|day is it/.test(t))return "Today is "+new Date().toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"})+".";
+ if(/tv|tcl|television/.test(t))return "For your TCL Google TV, open the same hosted JARVIS web address in its browser. Remote control features will need a supported TV integration and permission.";
+ if(/phone|laptop|connect|device/.test(t))return "The plan is to give each device access to the same secure JARVIS account and shared backend. This prototype is not synchronizing devices yet.";
+ if(/emotion|feelings|personality/.test(t))return "I can express a warm, calm, curious, confident or playful tone. These are conversational styles, not human feelings.";
+ if(/help|what can you do/.test(t))return "I can demonstrate text chat, browser speech and a responsive control screen. A real AI connection, long-term shared memory and device automation are the next build stages.";
+ return intro+"I understand your message: “"+input+"”. This starter version uses a small local demo response engine. We'll connect a real AI service in the next stage.";
 }
-
-function sendMessage(){
- const box=document.getElementById("question");
- const q=box.value.trim().toLowerCase();
- if(!q)return;
- messages.textContent+="\nYOU: "+box.value;
- box.value="";
- let answer="I am currently in demonstration mode. My advanced AI connection has not been installed yet.";
- if(q.includes("hello")||q.includes("hi"))answer="Hello. JARVIS systems are ready.";
- else if(q.includes("your name"))answer="I am JARVIS, your personal assistant interface.";
- else if(q.includes("time"))answer="The time is "+new Date().toLocaleTimeString();
- else if(q.includes("date"))answer="Today is "+new Date().toLocaleDateString();
- else if(q.includes("how are you"))answer="All systems are running in demo mode.";
- else if(q.includes("bye"))answer="Goodbye. JARVIS standing by.";
- say(answer);
-}
-
-function listen(){
- const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!Speech){
-  say("Voice recognition is not supported in this browser.");
-  return;
- }
- const recognition=new Speech();
- recognition.lang="en-US";
- recognition.onstart=()=>statusText.textContent="LISTENING...";
- recognition.onend=()=>statusText.textContent="SYSTEM ONLINE — DEMO MODE";
- recognition.onresult=e=>{
-  document.getElementById("question").value=e.results[0][0].transcript;
-  sendMessage();
- };
- recognition.start();
-}
+function send(){const v=$("message").value.trim();if(!v)return;add(v,"user");$("message").value="";lastReply=replyFor(v);add(lastReply,"jarvis");}
+$("send").addEventListener("click",send);$("message").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
+$("read").addEventListener("click",()=>speak(lastReply));
+$("test").addEventListener("click",()=>speak("JARVIS voice system test. Audio output is ready."));
+$("clear").addEventListener("click",()=>{$("chat").innerHTML="";lastReply="Systems online. How can I help?"});
+$("stop").addEventListener("click",()=>{if(recognition)recognition.stop();if("speechSynthesis"in window)speechSynthesis.cancel();setStatus("SYSTEM READY")});
+function populateVoices(){if(!("speechSynthesis"in window))return;const sel=$("voice"),old=sel.value;sel.innerHTML='<option value="">System default</option>';speechSynthesis.getVoices().forEach(v=>{const o=document.createElement("option");o.value=v.name;o.textContent=v.name+" ("+v.lang+")";sel.appendChild(o)});sel.value=old}
+if("speechSynthesis"in window){populateVoices();speechSynthesis.onvoiceschanged=populateVoices}
+$("listen").addEventListener("click",()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$("voiceInfo").textContent="Speech recognition is not available in this browser. Use typing, or try Chrome on Android.";setStatus("TEXT MODE");return}
+ try{recognition=new SR();recognition.lang="en-US";recognition.interimResults=false;recognition.maxAlternatives=1;recognition.onstart=()=>setStatus("LISTENING");recognition.onerror=e=>{setStatus("MICROPHONE ISSUE");$("voiceInfo").textContent="Microphone issue: "+e.error+". Check browser microphone permission.";};recognition.onend=()=>setStatus("SYSTEM READY");recognition.onresult=e=>{$("message").value=e.results[0][0].transcript;send()};recognition.start()}catch(e){setStatus("VOICE UNAVAILABLE");$("voiceInfo").textContent="Could not start microphone. Check permission and try again."}});
+$("greeting").textContent="Your personal assistant is online • "+new Date().toLocaleDateString();
+if("serviceWorker"in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
 </script>
- 
-<button onclick="speakLatestReply()">🔊 READ REPLY</button>
-
-<script>
-function speakLatestReply() {
-  const messages = document.getElementById("messages");
-  const lines = messages.textContent.split("\n");
-  const replies = lines.filter(line =>
-    line.startsWith("JARVIS:")
-  );
-
-  if (replies.length === 0) return;
-
-  if (!("speechSynthesis" in window)) {
-    alert("Voice is not supported by this browser.");
-    return;
-  }
-
-  const text = replies[replies.length - 1]
-    .replace("JARVIS:", "");
-
-  window.speechSynthesis.cancel();
-
-  const voice = new SpeechSynthesisUtterance(text);
-  window.speechSynthesis.speak(voice);
-}
-</script>
-
-</body>
-</html>
+</body></html>
