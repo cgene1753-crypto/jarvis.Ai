@@ -173,4 +173,5 @@ $("listen").addEventListener("click",()=>{const SR=window.SpeechRecognition||win
 $("greeting").textContent="Your personal assistant is online • "+new Date().toLocaleDateString();setMood("calm","Steady and attentive");
 if("serviceWorker"in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
 </script>
+ <script src="ai.js"></script>
 </body></html>
