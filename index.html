@@ -134,7 +134,8 @@ function send(){
  conversationHistory.push({
    role:"user",
    content:v
- });
+});
+ document.getElementById("send").addEventListener("click", send);
 
  lastReply=replyFor(v);
 
