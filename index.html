@@ -174,4 +174,20 @@ $("greeting").textContent="Your personal assistant is online • "+new Date().to
 if("serviceWorker"in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
 </script>
  <script src="ai.js"></script>
-</body></html>
+<script>
+function jarvisVoiceTest() {
+  const msg = new SpeechSynthesisUtterance("Hello. JARVIS voice systems are online.");
+  msg.lang = "en-US";
+  msg.volume = 1;
+  msg.rate = 0.9;
+  msg.pitch = 0.9;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(msg);
+}
+</script><script>
+document.querySelectorAll("button").forEach(button => {
+  if (button.textContent.toLowerCase().includes("test voice")) {
+    button.addEventListener("click", jarvisVoiceTest);
+  }
+});
+</script></body></html>
