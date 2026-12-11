@@ -149,31 +149,220 @@ function send(){
 
  add(lastReply,"jarvis");
 
- const emotion=detectMood(v,lastReply);
- setMood(emotion.mood,emotion.caption);
- speak(lastReply,emotion.mood);
+<script>
+const $ = id => document.getElementById(id);
+
+let lastReply = "Systems online. How can I help?";
+let conversationHistory = [
+  { role: "assistant", content: lastReply }
+];
+let recognition = null;
+
+function setStatus(message) {
+  const status = $("status");
+  if (status) status.textContent = "● " + message;
 }
-$("send").addEventListener("click",send);$("message").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
-$("read").addEventListener("click",()=>speak(lastReply));
-$("test").addEventListener("click",()=>speak("JARVIS voice system test. Audio output is ready."));
-$("clear").addEventListener("click",()=>{
- $("chat").innerHTML="";
- lastReply="Systems online. How can I help?";
- conversationHistory=[
-  {
-   role:"assistant",
-   content:lastReply
+
+function add(message, who) {
+  const chat = $("chat");
+  if (!chat) return;
+
+  const item = document.createElement("div");
+  item.className = "msg " + who;
+  item.textContent = (who === "jarvis" ? "JARVIS: " : "YOU: ") + message;
+  chat.appendChild(item);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function setMood(mood, caption) {
+  if ($("mood")) $("mood").textContent = mood;
+  if ($("caption")) $("caption").textContent = caption;
+}
+
+function detectMood(input) {
+  const text = input.toLowerCase();
+
+  if (text.includes("thank")) {
+    return { mood: "Happy", caption: "Glad to help" };
   }
- ];
-}); online. How can I help?"});
-$("stop").addEventListener("click",()=>{if(recognition)recognition.stop();if("speechSynthesis"in window)speechSynthesis.cancel();setStatus("SYSTEM READY")});
-function populateVoices(){if(!("speechSynthesis"in window))return;const sel=$("voice"),old=sel.value;sel.innerHTML='<option value="">System default</option>';speechSynthesis.getVoices().forEach(v=>{const o=document.createElement("option");o.value=v.name;o.textContent=v.name+" ("+v.lang+")";sel.appendChild(o)});sel.value=old}
-if("speechSynthesis"in window){populateVoices();speechSynthesis.onvoiceschanged=populateVoices}
-$("listen").addEventListener("click",()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$("voiceInfo").textContent="Speech recognition is not available in this browser. Use typing, or try Chrome on Android.";setStatus("TEXT MODE");return}
- try{recognition=new SR();recognition.lang="en-US";recognition.interimResults=false;recognition.maxAlternatives=1;recognition.onstart=()=>setStatus("LISTENING");recognition.onerror=e=>{setStatus("MICROPHONE ISSUE");$("voiceInfo").textContent="Microphone issue: "+e.error+". Check browser microphone permission.";};recognition.onend=()=>setStatus("SYSTEM READY");recognition.onresult=e=>{$("message").value=e.results[0][0].transcript;send()};recognition.start()}catch(e){setStatus("VOICE UNAVAILABLE");$("voiceInfo").textContent="Could not start microphone. Check permission and try again."}});
-$("greeting").textContent="Your personal assistant is online • "+new Date().toLocaleDateString();setMood("calm","Steady and attentive");
-if("serviceWorker"in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
+  if (text.includes("sad") || text.includes("problem")) {
+    return { mood: "Concerned", caption: "Ready to help" };
+  }
+  if (text.includes("hello") || text.includes("hi")) {
+    return { mood: "Friendly", caption: "Ready to chat" };
+  }
+  return { mood: "Calm", caption: "Steady and attentive" };
+}
+
+function replyFor(input) {
+  const text = input.toLowerCase();
+
+  if (text.includes("hello") || text.includes("hi"))
+    return "Hello. JARVIS systems are online. How can I help you?";
+
+  if (text.includes("your name"))
+    return "I am JARVIS, your personal assistant.";
+
+  if (text.includes("how are you"))
+    return "All systems are operational. Thank you for asking.";
+
+  if (text.includes("time"))
+    return "The current time is " + new Date().toLocaleTimeString();
+
+  if (text.includes("date"))
+    return "Today's date is " + new Date().toLocaleDateString();
+
+  if (text.includes("help"))
+    return "I'm ready to help. Tell me what you need.";
+
+  return "I received your message. My basic response system is working. My full AI connection is not enabled yet.";
+}
+
+function speak(message) {
+  if (!("speechSynthesis" in window)) {
+    setStatus("VOICE UNAVAILABLE");
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(message);
+  utterance.lang = "en-US";
+  utterance.rate = 0.95;
+  utterance.pitch = 0.9;
+  utterance.volume = 1;
+
+  utterance.onstart = () => setStatus("SPEAKING");
+  utterance.onend = () => setStatus("SYSTEM READY");
+  utterance.onerror = () => setStatus("VOICE ISSUE");
+
+  speechSynthesis.speak(utterance);
+}
+
+function send() {
+  const input = $("message");
+  if (!input) {
+    setStatus("MESSAGE BOX NOT FOUND");
+    return;
+  }
+
+  const message = input.value.trim();
+  if (!message) return;
+
+  add(message, "user");
+  input.value = "";
+
+  conversationHistory.push({ role: "user", content: message });
+
+  lastReply = replyFor(message);
+  conversationHistory.push({ role: "assistant", content: lastReply });
+
+  if (conversationHistory.length > 21) {
+    conversationHistory = conversationHistory.slice(-21);
+  }
+
+  add(lastReply, "jarvis");
+
+  const emotion = detectMood(message);
+  setMood(emotion.mood, emotion.caption);
+  speak(lastReply);
+}
+
+function clearChat() {
+  if ($("chat")) $("chat").innerHTML = "";
+
+  lastReply = "Systems online. How can I help?";
+  conversationHistory = [
+    { role: "assistant", content: lastReply }
+  ];
+
+  setMood("Calm", "Steady and attentive");
+}
+
+function populateVoices() {
+  if (!("speechSynthesis" in window)) return;
+
+  const selector = $("voice");
+  if (!selector) return;
+
+  selector.innerHTML = '<option value="">System default</option>';
+
+  speechSynthesis.getVoices().forEach(voice => {
+    const option = document.createElement("option");
+    option.value = voice.name;
+    option.textContent = voice.name + " (" + voice.lang + ")";
+    selector.appendChild(option);
+  });
+}
+
+function listen() {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    setStatus("TEXT MODE");
+    return;
+  }
+
+  recognition = new SpeechRecognition();
+  recognition.lang = "en-US";
+  recognition.interimResults = false;
+
+  recognition.onstart = () => setStatus("LISTENING");
+  recognition.onresult = event => {
+    $("message").value = event.results[0][0].transcript;
+    send();
+  };
+  recognition.onerror = () => setStatus("MICROPHONE ISSUE");
+  recognition.onend = () => setStatus("SYSTEM READY");
+
+  recognition.start();
+}
+
+function connectButton(id, callback) {
+  const button = $(id);
+  if (button) button.addEventListener("click", callback);
+}
+
+connectButton("send", send);
+connectButton("read", () => speak(lastReply));
+connectButton("test", () => speak("Hello. JARVIS voice systems are online."));
+connectButton("clear", clearChat);
+connectButton("listen", listen);
+
+connectButton("stop", () => {
+  if (recognition) recognition.stop();
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  setStatus("SYSTEM READY");
+});
+
+const messageBox = $("message");
+
+if (messageBox) {
+  messageBox.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      send();
+    }
+  });
+}
+
+if ($("greeting")) {
+  $("greeting").textContent =
+    "Your personal assistant is online • " +
+    new Date().toLocaleDateString();
+}
+
+setMood("Calm", "Steady and attentive");
+setStatus("SYSTEM READY");
+
+if ("speechSynthesis" in window) {
+  populateVoices();
+  speechSynthesis.onvoiceschanged = populateVoices;
+}
 </script>
+
+
  <script src="ai.js"></script>
 <script>
 function jarvisVoiceTest() {
